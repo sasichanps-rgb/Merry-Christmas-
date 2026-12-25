@@ -268,4 +268,141 @@
 
         for (let c = Math.floor(center - halfWidth); c <= Math.ceil(center + halfWidth); c++) {
           if (c < 0 || c >= cols) continue;
-          const rel
+          const relX = (c - center) / Math.max(halfWidth, 1); // -1..1
+          const depth = Math.sqrt(Math.max(0, 1 - relX * relX));
+          const angle = Math.acos(Math.max(-1, Math.min(1, relX)));
+          const light = 0.35 + 0.65 * Math.max(0, Math.cos(angle - 0.65 - (rot % 1.2)));
+
+          // สายไฟสีแดงพันเฉียงรอบต้น
+          const ribbonPos = (p * 4.5 + (relX + 1) * 0.65 + rot * 0.22) % 1;
+          const isRibbon = Math.abs(ribbonPos - 0.5) < 0.055 && depth > 0.25;
+
+          const chIdx = Math.min(
+            chars.length - 1,
+            Math.max(0, Math.floor((1 - light * depth) * (chars.length - 1)))
+          );
+          const ch = isRibbon ? "=" : chars[chIdx];
+
+          let color;
+          if (isRibbon) {
+            color = light > 0.6 ? "#fb7185" : "#dc2626";
+          } else {
+            const g = Math.round(70 + light * depth * 155);
+            const rCol = Math.round(14 + light * depth * 35);
+            const bCol = Math.round(35 + light * depth * 45);
+            color = `rgb(${rCol}, ${g}, ${bCol})`;
+          }
+
+          grid[r][c] = { ch, color };
+        }
+      }
+
+      // ลูกบอลประดับบนต้น
+      ornaments.forEach((ob, idx) => {
+        const r = Math.round(9 + ob.h * 33);
+        const halfWidth = 2 + Math.pow(ob.h, 0.92) * 26;
+        const ang = normAngle(ob.ang + rot);
+        const front = Math.cos(ang);
+        if (front > -0.15) {
+          const c = Math.round(cols / 2 + Math.sin(ang) * halfWidth * 0.86);
+          const blink = 0.75 + 0.25 * Math.sin(t * 4 + idx);
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              const rr = r + dr;
+              const cc = c + dc;
+              if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) {
+                grid[rr][cc] = {
+                  ch: dr === 0 && dc === 0 ? "@" : "*",
+                  color: blink > 0.9 ? "#fffbeb" : ob.color
+                };
+              }
+            }
+          }
+        }
+      });
+
+      // ดาวยอดต้น
+      const starRows = [
+        { r: 3, span: 1 },
+        { r: 4, span: 2 },
+        { r: 5, span: 6 },
+        { r: 6, span: 4 },
+        { r: 7, span: 3 },
+        { r: 8, span: 5 }
+      ];
+      starRows.forEach((sr) => {
+        for (let c = Math.floor(cols / 2 - sr.span); c <= Math.ceil(cols / 2 + sr.span); c++) {
+          if (c >= 0 && c < cols) {
+            grid[sr.r][c] = { ch: "#", color: "#fde047" };
+          }
+        }
+      });
+
+      // กล่องของขวัญรอบโคนต้น
+      gifts.forEach((gf) => {
+        const midX = Math.floor((gf.x0 + gf.x1) / 2);
+        const midY = Math.floor((gf.y0 + gf.y1) / 2);
+        for (let r = gf.y0; r <= gf.y1; r++) {
+          for (let c = gf.x0; c <= gf.x1; c++) {
+            if (r >= 0 && r < rows && c >= 0 && c < cols) {
+              const isRibbon = Math.abs(c - midX) <= 1 || r === midY;
+              grid[r][c] = {
+                ch: isRibbon ? "+" : "%",
+                color: isRibbon ? gf.ribbon : gf.color
+              };
+            }
+          }
+        }
+      });
+
+      // วาดลง Canvas
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = grid[r][c];
+          if (!cell) continue;
+          ctx.fillStyle = cell.color;
+          ctx.fillText(cell.ch, (c + 0.5) * cellW, (r + 0.5) * cellH);
+        }
+      }
+
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+
+    // นับถอยหลัง 3 -> 2 -> 1 -> ไปหน้าต้นไม้
+    const intro = document.getElementById("intro");
+    const introText = document.getElementById("introText");
+    const treeScreen = document.getElementById("treeScreen");
+    const letterScreen = document.getElementById("letterScreen");
+
+    const steps = ["3", "2", "1"];
+    let idx = 0;
+    function nextStep() {
+      idx++;
+      if (idx < steps.length) {
+        introText.textContent = steps[idx];
+        introText.style.animation = "none";
+        void introText.offsetWidth;
+        introText.style.animation = "popNumber 0.8s ease-out";
+        setTimeout(nextStep, 1000);
+      } else {
+        intro.classList.remove("active");
+        treeScreen.classList.add("active");
+        resizeCanvas();
+      }
+    }
+    setTimeout(nextStep, 1000);
+
+    document.getElementById("enterBtn").addEventListener("click", () => {
+      treeScreen.classList.remove("active");
+      letterScreen.classList.add("active");
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      letterScreen.classList.remove("active");
+      treeScreen.classList.add("active");
+      resizeCanvas();
+    });
+  </script>
+</body>
+</html>

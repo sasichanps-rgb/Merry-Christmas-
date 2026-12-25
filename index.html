@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>25 Dec • Merry Christmas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at center, #2d0c12 0%, #0b1912 65%, #060907 100%);
+      color: #fff8e7;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ===== หน้า 1: นับถอยหลัง 3-2-1 ธีมคริสต์มาสเต็มจอ ===== */
+    #intro {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+      background: radial-gradient(circle at center, #3b0d14 0%, #0b1912 68%, #070b09 100%) !important;
+    }
+
+    #intro::before {
+      content: "" !important;
+      position: fixed !important;
+      left: 50% !important;
+      top: 50% !important;
+      width: max(180vmax, 1400px) !important;
+      height: max(180vmax, 1400px) !important;
+      transform: translate(-50%, -50%) !important;
+      pointer-events: none !important;
+      z-index: 1 !important;
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(255, 215, 110, 0.48) 0deg 1.1deg,
+        transparent 1.1deg 7.5deg,
+        rgba(255, 85, 95, 0.28) 7.5deg 8.2deg,
+        transparent 8.2deg 16deg
+      ) !important;
+      -webkit-mask-image: radial-gradient(circle, transparent 0 8%, #000 18%, rgba(0, 0, 0, 0.55) 55%, transparent 78%) !important;
+      mask-image: radial-gradient(circle, transparent 0 8%, #000 18%, rgba(0, 0, 0, 0.55) 55%, transparent 78%) !important;
+      animation: burstPulseFull 1.4s ease-out infinite !important;
+    }
+
+    #introText,
+    .intro-word {
+      position: relative !important;
+      z-index: 2 !important;
+      font-size: clamp(96px, 22vw, 220px) !important;
+      line-height: 1 !important;
+      font-weight: 800 !important;
+      color: #ffe28a !important;
+      text-shadow:
+        0 0 18px rgba(255, 210, 90, 0.95),
+        0 0 42px rgba(239, 68, 68, 0.78),
+        0 0 80px rgba(34, 197, 94, 0.45) !important;
+      animation: popNumber 0.8s ease-out;
+    }
+
+    @keyframes burstPulseFull {
+      0% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.75) rotate(0deg); }
+      45% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(3deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.32) rotate(6deg); }
+    }
+
+    @keyframes popNumber {
+      0% { opacity: 0; transform: scale(0.6); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ===== หน้า 2: ต้นคริสต์มาส 3D แบบไฟและลูกบอล ===== */
+    #treeScreen {
+      background: radial-gradient(circle at center, #142c20 0%, #09150f 65%, #050806 100%);
+    }
+
+    .tree-wrap {
+      position: relative;
+      width: 320px;
+      height: 410px;
+      perspective: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      z-index: 2;
+    }
+
+    .tree-star {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 50px;
+      color: #ffe28a;
+      text-shadow:
+        0 0 18px rgba(255, 220, 100, 1),
+        0 0 40px rgba(255, 165, 0, 0.85),
+        0 0 70px rgba(255, 255, 200, 0.55);
+      z-index: 10;
+      animation: starTwinkle 1.6s ease-in-out infinite alternate;
+    }
+
+    .tree {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      animation: spinTree 15s linear infinite;
+    }
+
+    .ornament {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      backface-visibility: visible;
+      animation: blinkLight 1.4s ease-in-out infinite alternate;
+    }
+
+    .tree-trunk {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 46px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #3c2214, #6b3e26, #3c2214);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.6);
+      z-index: 1;
+    }
+
+    @keyframes spinTree {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+
+    @keyframes starTwinkle {
+      0% { transform: translateX(-50%) scale(0.92); opacity: 0.85; }
+      100% { transform: translateX(-50%) scale(1.16); opacity: 1; }
+    }
+
+    @keyframes blinkLight {
+      0% { filter: brightness(0.75); }
+      100% { filter: brightness(1.45); }
+    }
+
+    .enter-btn,
+    .back-btn {
+      position: relative;
+      z-index: 3;
+      padding: 11px 24px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ffe28a, #f5b942);
+      color: #2b0f12;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 215, 110, 0.45);
+    }
+
+    /* ===== หน้า 3: การ์ดข้อความ ===== */
+    #letterScreen {
+      background: radial-gradient(circle at center, #3b0d14 0%, #0b1912 72%);
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      max-width: 460px;
+      width: 100%;
+      padding: 32px 26px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 226, 138, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 226, 138, 0.16);
+      color: #ffe28a;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .card h1 {
+      font-size: 1.7rem;
+      margin-bottom: 14px;
+      color: #fff3c4;
+      text-shadow: 0 0 18px rgba(255, 210, 100, 0.45);
+    }
+
+    .card p {
+      color: #f4efe6;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .back-btn {
+      margin-top: 22px;
+    }
+
+    /* ===== หิมะตก ===== */
+    .snow {
+      position: fixed;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- หน้า 1: นับถอยหลัง -->
+  <section id="intro" class="screen active">
+    <div id="introText" class="intro-word">3</div>
+  </section>
+
+  <!-- หน้า 2: ต้นคริสต์มาส 3D (ไม่มีรูป) -->
+  <section id="treeScreen" class="screen">
+    <div class="tree-wrap">
+      <div class="tree-star">★</div>
+      <div id="tree" class="tree"></div>
+      <div class="tree-trunk"></div>
+    </div>
+    <button id="enterBtn" class="enter-btn">• OPEN GIFT •</button>
+  </section>
+
+  <!-- หน้า 3: การ์ดอวยพร -->
+  <section id="letterScreen" class="screen">
+    <div class="card">
+      <div class="badge">25 DEC • MERRY CHRISTMAS</div>
+      <h1>Merry Christmas นะคะ 🎄</h1>
+      <p>
+        ขอบคุณที่อยู่ข้างกันมาตลอดทั้งปีเลยนะ<br />
+        ขอให้คริสต์มาสปีนี้มีแต่รอยยิ้ม เรื่องดีๆ<br />
+        และมีความสุขมากๆ อยู่ด้วยกันไปอีกนานๆ นะคะ ✨
+      </p>
+      <button id="backBtn" class="back-btn">ย้อนกลับไปดูต้นไม้</button>
+    </div>
+  </section>
+
+  <script>
+    // สร้างต้นคริสต์มาส 3D จากลูกบอลและไฟประดับ
+    const tree = document.getElementById("tree");
+    const totalLights = 96;
+    const palette = [
+      { bg: "#22c55e", glow: "rgba(34, 197, 94, 0.85)" },   // เขียวสน
+      { bg: "#16a34a", glow: "rgba(22, 163, 74, 0.8)" },    // เขียวเข้ม
+      { bg: "#ef4444", glow: "rgba(239, 68, 68, 0.95)" },   // แดงลูกบอล
+      { bg: "#ffe28a", glow: "rgba(255, 226, 138, 0.95)" }, // ทองไฟประดับ
+      { bg: "#fff7ed", glow: "rgba(255, 247, 237, 0.9)" }   // ขาวอุ่น
+    ];
+
+    for (let i = 0; i < totalLights; i++) {
+      const dot = document.createElement("div");
+      dot.className = "ornament";
+
+      const progress = i / (totalLights - 1); // 0 (ยอด) -> 1 (ฐาน)
+      const y = -145 + progress * 285;
+      const radius = 8 + progress * 135;
+      const angle = i * 34;
+
+      const isSpecial = i % 5 === 0;
+      const colorObj = isSpecial
+        ? palette[2 + (i % 3)]
+        : palette[i % 2];
+      const size = isSpecial ? 14 : 9;
+
+      dot.style.width = size + "px";
+      dot.style.height = size + "px";
+      dot.style.background = `radial-gradient(circle at 30% 30%, #ffffff, ${colorObj.bg})`;
+      dot.style.boxShadow = `0 0 ${isSpecial ? 14 : 8}px ${colorObj.glow}`;
+      dot.style.animationDelay = (i % 7) * 0.25 + "s";
+      dot.style.transform = `translate(-50%, -50%) rotateY(${angle}deg) translateZ(${radius}px) translateY(${y}px)`;
+
+      tree.appendChild(dot);
+    }
+
+    // นับถอยหลัง 3 -> 2 -> 1 -> ไปหน้าต้นคริสต์มาส
+    const intro = document.getElementById("intro");
+    const introText = document.getElementById("introText");
+    const treeScreen = document.getElementById("treeScreen");
+    const letterScreen = document.getElementById("letterScreen");
+
+    const steps = ["3", "2", "1"];
+    let idx = 0;
+
+    function nextStep() {
+      idx++;
+      if (idx < steps.length) {
+        introText.textContent = steps[idx];
+        introText.style.animation = "none";
+        void introText.offsetWidth;
+        introText.style.animation = "popNumber 0.8s ease-out";
+        setTimeout(nextStep, 1000);
+      } else {
+        intro.classList.remove("active");
+        treeScreen.classList.add("active");
+      }
+    }
+    setTimeout(nextStep, 1000);
+
+    // ปุ่มสลับหน้า
+    document.getElementById("enterBtn").addEventListener("click", () => {
+      treeScreen.classList.remove("active");
+      letterScreen.classList.add("active");
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      letterScreen.classList.remove("active");
+      treeScreen.classList.add("active");
+    });
+
+    // สร้างหิมะตกเบาๆ
+    for (let i = 0; i < 30; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snow";
+      flake.textContent = "❄";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = 10 + Math.random() * 14 + "px";
+      flake.style.opacity = 0.35 + Math.random() * 0.55;
+      flake.style.animationDuration = 6 + Math.random() * 8 + "s";
+      flake.style.animationDelay = Math.random() * 6 + "s";
+      document.body.appendChild(flake);
+    }
+  </script>
+</body>
+</html>

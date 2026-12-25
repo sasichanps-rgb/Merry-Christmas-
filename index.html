@@ -94,7 +94,7 @@
       100% { opacity: 1; transform: scale(1); }
     }
 
-    /* ===== หน้า 2: ต้นคริสต์มาส 3D ฟูๆ ===== */
+    /* ===== หน้า 2: ต้นคริสต์มาส 3D แบบชั้นหยัก ===== */
     #treeScreen {
       background: radial-gradient(circle at center, #183626 0%, #0a1710 65%, #050806 100%);
     }
@@ -200,7 +200,7 @@
     <div id="introText" class="intro-word">3</div>
   </section>
 
-  <!-- หน้า 2: ต้นคริสต์มาส 3D ฟูๆ -->
+  <!-- หน้า 2: ต้นคริสต์มาส 3D แบบชั้นหยัก -->
   <section id="treeScreen" class="screen">
     <canvas id="treeCanvas"></canvas>
     <button id="enterBtn" class="enter-btn">• OPEN GIFT •</button>
@@ -234,58 +234,39 @@
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
-    // สร้างพุ่มกิ่งสนแบบซ้อนหลายชั้น (ฟูและมีมิติความลึก)
-    const foliage = [];
-    const totalRows = 22;
-    for (let row = 0; row < totalRows; row++) {
-      const p = row / (totalRows - 1); // 0 = ยอด, 1 = ฐาน
-      const yBase = -148 + p * 276;
-      const tierSag = Math.sin(p * Math.PI * 4) * 8;
-      const maxR = 10 + Math.pow(p, 0.92) * 136;
-      const count = Math.round(10 + p * 28);
-
-      for (let i = 0; i < count; i++) {
-        const angle = (i / count) * Math.PI * 2 + row * 0.42;
-        const shell = 0.55 + ((i * 7 + row * 3) % 5) * 0.11;
-        const r = maxR * shell;
-        const droop = (1 - shell) * 14 + p * 12;
-
-        foliage.push({
-          angle,
-          r,
-          y: yBase + tierSag + droop,
-          length: 14 + p * 20,
-          width: 7 + p * 9,
-          p
-        });
-      }
-    }
+    // ===== สร้างชั้นหยักของต้นคริสต์มาส (4 ชั้น) =====
+    // แต่ละชั้นเป็นกรวยที่มีปลายหยักแหลมรอบวง (ไม่ใช่ใบวงรีแยกชิ้น)
+    const tiers = [
+      { topY: -158, bottomY: -72,  baseR: 56,  lobes: 7 },
+      { topY: -98,  bottomY: -4,   baseR: 88,  lobes: 9 },
+      { topY: -30,  bottomY: 66,   baseR: 118, lobes: 11 },
+      { topY: 36,   bottomY: 132,  baseR: 146, lobes: 13 }
+    ];
 
     // สายไฟเกลียวพันรอบต้น
     const garlandPoints = [];
-    const garlandSteps = 120;
-    for (let i = 0; i < garlandSteps; i++) {
-      const p = i / (garlandSteps - 1);
+    for (let i = 0; i < 120; i++) {
+      const p = i / 119;
       garlandPoints.push({
         p,
-        y: -140 + p * 266,
-        r: 15 + Math.pow(p, 0.92) * 130,
-        angle: p * Math.PI * 11
+        y: -140 + p * 260,
+        r: 14 + Math.pow(p, 0.92) * 126,
+        angle: p * Math.PI * 10.5
       });
     }
 
     // ลูกบอลประดับ (แดง ทอง ขาว)
     const ornaments = [];
     const bulbColors = ["#ef4444", "#ffe28a", "#fff7ed", "#f59e0b"];
-    for (let i = 0; i < 48; i++) {
-      const p = (i + 0.5) / 48;
-      const angle = i * 2.39996; // กระจายแบบ golden angle ไม่เรียงเป็นแถวแข็ง
-      const r = (16 + Math.pow(p, 0.92) * 126) * 0.96;
+    for (let i = 0; i < 40; i++) {
+      const p = (i + 0.5) / 40;
+      const angle = i * 2.39996;
+      const r = (18 + Math.pow(p, 0.92) * 124) * 0.98;
       ornaments.push({
         p,
         angle,
         r,
-        y: -138 + p * 264,
+        y: -136 + p * 258,
         size: i % 4 === 0 ? 7.5 : 5.5,
         color: bulbColors[i % bulbColors.length],
         phase: i * 0.65
@@ -309,6 +290,13 @@
     window.addEventListener("pointerup", () => {
       isDragging = false;
     });
+
+    function project3D(x3, y3, z3, cx, cy, tiltX) {
+      const yRot = y3 * Math.cos(tiltX) - z3 * Math.sin(tiltX);
+      const zRot = z3 * Math.cos(tiltX) + y3 * Math.sin(tiltX);
+      const scale = 460 / (460 - zRot);
+      return { x: cx + x3 * scale, y: cy + yRot * scale, z: zRot, scale };
+    }
 
     function drawStar(cx, cy, spikes, outerR, innerR, time) {
       let rot = Math.PI / 2 * 3 + Math.sin(time * 1.8) * 0.06;
@@ -336,12 +324,92 @@
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       const cx = w / 2;
-      const cy = h * 0.56;
-      const rotY = t * 0.55 + manualRotY;
-      const tiltX = 0.2;
+      const cy = h * 0.54;
+      const rotY = t * 0.5 + manualRotY;
+      const tiltX = 0.18;
 
       ctx.clearRect(0, 0, w, h);
 
       // ออร่าแสงด้านหลังต้น
       const aura = ctx.createRadialGradient(cx, cy - 10, 15, cx, cy - 10, 195);
-      aura.addColorStop(0, "rgba(
+      aura.addColorStop(0, "rgba(255, 222, 130, 0.2)");
+      aura.addColorStop(0.55, "rgba(34, 197, 94, 0.1)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 10, 195, 0, Math.PI * 2);
+      ctx.fill();
+
+      // เงาพื้นใต้ต้น
+      const shadowGrad = ctx.createRadialGradient(cx, cy + 168, 8, cx, cy + 168, 135);
+      shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.7)");
+      shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = shadowGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 168, 135, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ขอนไม้
+      const trunkGrad = ctx.createLinearGradient(cx - 24, 0, cx + 24, 0);
+      trunkGrad.addColorStop(0, "#2f170d");
+      trunkGrad.addColorStop(0.42, "#7a4729");
+      trunkGrad.addColorStop(1, "#241109");
+      ctx.fillStyle = trunkGrad;
+      ctx.beginPath();
+      ctx.roundRect(cx - 22, cy + 122, 44, 48, 7);
+      ctx.fill();
+
+      // สร้างสามเหลี่ยมกลีบหยักของแต่ละชั้น (z-sort เพื่อความลึก 3D)
+      const faces = [];
+      tiers.forEach((tier, ti) => {
+        const segs = tier.lobes * 2; // สลับแหลม-เว้า รอบวง
+        const topP = project3D(0, tier.topY, 0, cx, cy, tiltX);
+
+        for (let i = 0; i < segs; i++) {
+          const a1 = (i / segs) * Math.PI * 2 + rotY;
+          const a2 = ((i + 1) / segs) * Math.PI * 2 + rotY;
+
+          const isOuter1 = i % 2 === 0;
+          const isOuter2 = (i + 1) % 2 === 0;
+
+          const r1 = isOuter1 ? tier.baseR : tier.baseR * 0.76;
+          const r2 = isOuter2 ? tier.baseR : tier.baseR * 0.76;
+          const y1 = isOuter1 ? tier.bottomY + 10 : tier.bottomY - 8;
+          const y2 = isOuter2 ? tier.bottomY + 10 : tier.bottomY - 8;
+
+          const p1 = project3D(Math.cos(a1) * r1, y1, Math.sin(a1) * r1, cx, cy, tiltX);
+          const p2 = project3D(Math.cos(a2) * r2, y2, Math.sin(a2) * r2, cx, cy, tiltX);
+
+          const avgZ = (topP.z + p1.z + p2.z) / 3;
+          const midA = (a1 + a2) / 2;
+          const light = (Math.sin(midA + 0.7) + 1) * 0.5;
+
+          faces.push({
+            type: "face",
+            top: topP,
+            p1,
+            p2,
+            z: avgZ,
+            light,
+            ti
+          });
+        }
+      });
+
+      // เพิ่มสายไฟและลูกบอลประดับเข้าไปเรียง z-sort พร้อมชั้นใบ
+      garlandPoints.forEach((gp, idx) => {
+        const a = gp.angle + rotY;
+        const pt = project3D(Math.cos(a) * gp.r, gp.y, Math.sin(a) * gp.r, cx, cy, tiltX);
+        faces.push({
+          type: "garland",
+          x: pt.x,
+          y: pt.y,
+          z: pt.z + 6,
+          scale: pt.scale,
+          idx
+        });
+      });
+
+      ornaments.forEach((ob) => {
+        const a = ob.angle + rotY;
+        const pt = project3D(Math.cos(a) * ob.r, ob.y, Math.sin(a) * ob.r, cx, cy, tilt

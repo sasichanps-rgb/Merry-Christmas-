@@ -5,12 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>25 Dec • Merry Christmas</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #040608;
@@ -18,7 +13,6 @@
       min-height: 100vh;
       overflow: hidden;
     }
-
     .screen {
       position: fixed;
       inset: 0;
@@ -31,16 +25,12 @@
       padding: 16px;
       text-align: center;
     }
+    .screen.active { display: flex; }
 
-    .screen.active {
-      display: flex;
-    }
-
-    /* ===== หน้า 1: นับถอยหลัง 3-2-1 ===== */
     #intro {
       background: radial-gradient(circle at center, #3b0d14 0%, #0b1912 68%, #040608 100%);
+      cursor: pointer;
     }
-
     #introText {
       font-size: clamp(96px, 22vw, 220px);
       line-height: 1;
@@ -50,33 +40,28 @@
         0 0 18px rgba(255, 210, 90, 0.95),
         0 0 42px rgba(239, 68, 68, 0.78),
         0 0 80px rgba(34, 197, 94, 0.45);
-      animation: popNumber 0.8s ease-out;
+      animation: popNumber 0.7s ease-out;
     }
-
+    .skip-hint {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: rgba(255, 248, 231, 0.65);
+    }
     @keyframes popNumber {
       0% { opacity: 0; transform: scale(0.6); }
       100% { opacity: 1; transform: scale(1); }
     }
 
-    /* ===== หน้า 2: ASCII 3D Christmas Tree ===== */
-    #treeScreen {
-      background: #040608;
-      gap: 10px;
-    }
-
+    #treeScreen { background: #040608; gap: 10px; }
     #asciiCanvas {
       width: min(560px, 96vw);
       height: min(620px, 76vh);
       touch-action: none;
       cursor: grab;
     }
+    #asciiCanvas:active { cursor: grabbing; }
 
-    #asciiCanvas:active {
-      cursor: grabbing;
-    }
-
-    .enter-btn,
-    .back-btn {
+    .enter-btn, .back-btn {
       padding: 10px 24px;
       border-radius: 999px;
       border: none;
@@ -89,11 +74,7 @@
       z-index: 3;
     }
 
-    /* ===== หน้า 3: การ์ดข้อความ ===== */
-    #letterScreen {
-      background: radial-gradient(circle at center, #3b0d14 0%, #0b1912 72%);
-    }
-
+    #letterScreen { background: radial-gradient(circle at center, #3b0d14 0%, #0b1912 72%); }
     .card {
       max-width: 460px;
       width: 100%;
@@ -105,7 +86,6 @@
       -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
     }
-
     .badge {
       display: inline-block;
       margin-bottom: 14px;
@@ -117,38 +97,27 @@
       font-weight: 700;
       letter-spacing: 1px;
     }
-
     .card h1 {
       font-size: 1.7rem;
       margin-bottom: 14px;
       color: #fff3c4;
       text-shadow: 0 0 18px rgba(255, 210, 100, 0.45);
     }
-
-    .card p {
-      color: #f4efe6;
-      font-size: 1rem;
-      line-height: 1.7;
-    }
-
-    .back-btn {
-      margin-top: 22px;
-    }
+    .card p { color: #f4efe6; font-size: 1rem; line-height: 1.7; }
+    .back-btn { margin-top: 22px; }
   </style>
 </head>
 <body>
-  <!-- หน้า 1: นับถอยหลัง -->
   <section id="intro" class="screen active">
     <div id="introText">3</div>
+    <div class="skip-hint">แตะเพื่อข้าม</div>
   </section>
 
-  <!-- หน้า 2: ต้นคริสต์มาส ASCII 3D -->
   <section id="treeScreen" class="screen">
     <canvas id="asciiCanvas"></canvas>
     <button id="enterBtn" class="enter-btn">• OPEN GIFT •</button>
   </section>
 
-  <!-- หน้า 3: การ์ดอวยพร -->
   <section id="letterScreen" class="screen">
     <div class="card">
       <div class="badge">25 DEC • MERRY CHRISTMAS</div>
@@ -163,6 +132,10 @@
   </section>
 
   <script>
+    const intro = document.getElementById("intro");
+    const introText = document.getElementById("introText");
+    const treeScreen = document.getElementById("treeScreen");
+    const letterScreen = document.getElementById("letterScreen");
     const canvas = document.getElementById("asciiCanvas");
     const ctx = canvas.getContext("2d");
 
@@ -170,15 +143,13 @@
     const rows = 54;
     const chars = ["@", "#", "%", "*", "+", "=", "-", ":", "."];
 
-    // ดาวพื้นหลัง
-    const stars = Array.from({ length: 130 }, () => ({
+    const stars = Array.from({ length: 120 }, () => ({
       x: Math.floor(Math.random() * cols),
       y: Math.floor(Math.random() * rows),
       phase: Math.random() * Math.PI * 2,
       ch: Math.random() > 0.5 ? "." : "*"
     }));
 
-    // กล่องของขวัญรอบโคนต้น
     const gifts = [
       { x0: 8,  x1: 21, y0: 42, y1: 49, color: "#9b5de5", ribbon: "#fde047" },
       { x0: 22, x1: 35, y0: 44, y1: 50, color: "#22c55e", ribbon: "#ef4444" },
@@ -187,7 +158,6 @@
       { x0: 59, x1: 70, y0: 42, y1: 49, color: "#dc2626", ribbon: "#fde047" }
     ];
 
-    // ลูกบอลประดับบนต้น (มุมพิกัดทรงกรวย)
     const ornaments = [
       { h: 0.22, ang: 0.4,  color: "#f472b6" },
       { h: 0.28, ang: 2.3,  color: "#60a5fa" },
@@ -203,206 +173,169 @@
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(rect.width * dpr, 1);
-      canvas.height = Math.max(rect.height * dpr, 1);
+      const w = Math.max(rect.width, 300);
+      const h = Math.max(rect.height, 300);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
+
+    function goToTree() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      intro.classList.remove("active");
+      letterScreen.classList.remove("active");
+      treeScreen.classList.add("active");
+      resizeCanvas();
+    }
+
+    intro.addEventListener("click", goToTree);
+    document.getElementById("enterBtn").addEventListener("click", () => {
+      treeScreen.classList.remove("active");
+      letterScreen.classList.add("active");
+    });
+    document.getElementById("backBtn").addEventListener("click", goToTree);
+
+    // นับถอยหลังแบบกันค้าง
+    const steps = ["3", "2", "1"];
+    let stepIdx = 0;
+    let countdownTimer = setInterval(() => {
+      stepIdx++;
+      if (stepIdx < steps.length) {
+        introText.textContent = steps[stepIdx];
+        introText.style.animation = "none";
+        void introText.offsetWidth;
+        introText.style.animation = "popNumber 0.7s ease-out";
+      } else {
+        goToTree();
+      }
+    }, 950);
 
     // ลากนิ้วหมุนซ้าย-ขวาได้
     let manualRot = 0;
     let dragging = false;
     let lastX = 0;
-    canvas.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      lastX = e.clientX;
-    });
+    canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; });
     window.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       manualRot += (e.clientX - lastX) * 0.02;
       lastX = e.clientX;
     });
-    window.addEventListener("pointerup", () => {
-      dragging = false;
-    });
+    window.addEventListener("pointerup", () => { dragging = false; });
 
     function normAngle(a) {
-      let x = a % (Math.PI * 2);
-      if (x < 0) x += Math.PI * 2;
-      return x;
+      const twoPi = Math.PI * 2;
+      return ((a % twoPi) + twoPi) % twoPi;
     }
 
     const t0 = performance.now();
     function render(now) {
-      const t = (now - t0) / 1000;
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      const cellW = w / cols;
-      const cellH = h / rows;
-      const rot = t * 0.55 + manualRot;
+      try {
+        const t = (now - t0) / 1000;
+        const w = canvas.clientWidth || 360;
+        const h = canvas.clientHeight || 420;
+        const cellW = w / cols;
+        const cellH = h / rows;
+        const rot = t * 0.55 + manualRot;
 
-      ctx.fillStyle = "#040608";
-      ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#040608";
+        ctx.fillRect(0, 0, w, h);
 
-      ctx.font = `700 ${Math.max(8, Math.floor(cellH * 1.05))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+        ctx.font = `700 ${Math.max(8, Math.floor(cellH * 1.05))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
 
-      // วาดดาวพื้นหลัง
-      stars.forEach((s) => {
-        const blink = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.5 + s.phase));
-        ctx.fillStyle = `rgba(226, 232, 240, ${blink})`;
-        ctx.fillText(s.ch, (s.x + 0.5) * cellW, (s.y + 0.5) * cellH);
-      });
+        stars.forEach((s) => {
+          const blink = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.5 + s.phase));
+          ctx.fillStyle = `rgba(226, 232, 240, ${blink})`;
+          ctx.fillText(s.ch, (s.x + 0.5) * cellW, (s.y + 0.5) * cellH);
+        });
 
-      // สร้างบัฟเฟอร์ตัวอักษรสำหรับต้นไม้
-      const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
-
-      // ตัวต้นคริสต์มาส (แถว 9 ถึง 42)
-      for (let r = 9; r <= 42; r++) {
-        const p = (r - 9) / (42 - 9); // 0 = ยอด, 1 = ฐาน
-        const tierWave = Math.sin(p * Math.PI * 4) * 2.2;
-        const halfWidth = 2 + Math.pow(p, 0.92) * 26 + tierWave;
+        const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
         const center = cols / 2;
 
-        for (let c = Math.floor(center - halfWidth); c <= Math.ceil(center + halfWidth); c++) {
-          if (c < 0 || c >= cols) continue;
-          const relX = (c - center) / Math.max(halfWidth, 1); // -1..1
-          const depth = Math.sqrt(Math.max(0, 1 - relX * relX));
-          const angle = Math.acos(Math.max(-1, Math.min(1, relX)));
-          const light = 0.35 + 0.65 * Math.max(0, Math.cos(angle - 0.65 - (rot % 1.2)));
+        for (let r = 9; r <= 42; r++) {
+          const p = (r - 9) / 33;
+          const tierWave = Math.sin(p * Math.PI * 4) * 2.2;
+          const halfWidth = 2 + Math.pow(p, 0.92) * 26 + tierWave;
 
-          // สายไฟสีแดงพันเฉียงรอบต้น
-          const ribbonPos = (p * 4.5 + (relX + 1) * 0.65 + rot * 0.22) % 1;
-          const isRibbon = Math.abs(ribbonPos - 0.5) < 0.055 && depth > 0.25;
+          for (let c = Math.floor(center - halfWidth); c <= Math.ceil(center + halfWidth); c++) {
+            if (c < 0 || c >= cols) continue;
+            const relX = (c - center) / Math.max(halfWidth, 1);
+            const depth = Math.sqrt(Math.max(0, 1 - relX * relX));
+            const angle = Math.acos(Math.max(-1, Math.min(1, relX)));
+            const light = 0.35 + 0.65 * Math.max(0, Math.cos(angle - 0.65 - (rot % 1.2)));
 
-          const chIdx = Math.min(
-            chars.length - 1,
-            Math.max(0, Math.floor((1 - light * depth) * (chars.length - 1)))
-          );
-          const ch = isRibbon ? "=" : chars[chIdx];
+            const ribbonPos = (p * 4.5 + (relX + 1) * 0.65 + rot * 0.22) % 1;
+            const isRibbon = Math.abs(ribbonPos - 0.5) < 0.055 && depth > 0.25;
 
-          let color;
-          if (isRibbon) {
-            color = light > 0.6 ? "#fb7185" : "#dc2626";
-          } else {
-            const g = Math.round(70 + light * depth * 155);
-            const rCol = Math.round(14 + light * depth * 35);
-            const bCol = Math.round(35 + light * depth * 45);
-            color = `rgb(${rCol}, ${g}, ${bCol})`;
+            const chIdx = Math.min(chars.length - 1, Math.max(0, Math.floor((1 - light * depth) * (chars.length - 1))));
+            const ch = isRibbon ? "=" : chars[chIdx];
+            const color = isRibbon
+              ? (light > 0.6 ? "#fb7185" : "#dc2626")
+              : `rgb(${Math.round(14 + light * depth * 35)}, ${Math.round(70 + light * depth * 155)}, ${Math.round(35 + light * depth * 45)})`;
+
+            grid[r][c] = { ch, color };
           }
-
-          grid[r][c] = { ch, color };
         }
-      }
 
-      // ลูกบอลประดับบนต้น
-      ornaments.forEach((ob, idx) => {
-        const r = Math.round(9 + ob.h * 33);
-        const halfWidth = 2 + Math.pow(ob.h, 0.92) * 26;
-        const ang = normAngle(ob.ang + rot);
-        const front = Math.cos(ang);
-        if (front > -0.15) {
-          const c = Math.round(cols / 2 + Math.sin(ang) * halfWidth * 0.86);
-          const blink = 0.75 + 0.25 * Math.sin(t * 4 + idx);
-          for (let dr = -1; dr <= 1; dr++) {
-            for (let dc = -1; dc <= 1; dc++) {
-              const rr = r + dr;
-              const cc = c + dc;
-              if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) {
-                grid[rr][cc] = {
-                  ch: dr === 0 && dc === 0 ? "@" : "*",
-                  color: blink > 0.9 ? "#fffbeb" : ob.color
-                };
+        ornaments.forEach((ob, idx) => {
+          const r = Math.round(9 + ob.h * 33);
+          const halfWidth = 2 + Math.pow(ob.h, 0.92) * 26;
+          const ang = normAngle(ob.ang + rot);
+          if (Math.cos(ang) > -0.15) {
+            const c = Math.round(center + Math.sin(ang) * halfWidth * 0.86);
+            const blink = 0.75 + 0.25 * Math.sin(t * 4 + idx);
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const rr = r + dr, cc = c + dc;
+                if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) {
+                  grid[rr][cc] = { ch: dr === 0 && dc === 0 ? "@" : "*", color: blink > 0.9 ? "#fffbeb" : ob.color };
+                }
               }
             }
           }
-        }
-      });
+        });
 
-      // ดาวยอดต้น
-      const starRows = [
-        { r: 3, span: 1 },
-        { r: 4, span: 2 },
-        { r: 5, span: 6 },
-        { r: 6, span: 4 },
-        { r: 7, span: 3 },
-        { r: 8, span: 5 }
-      ];
-      starRows.forEach((sr) => {
-        for (let c = Math.floor(cols / 2 - sr.span); c <= Math.ceil(cols / 2 + sr.span); c++) {
-          if (c >= 0 && c < cols) {
-            grid[sr.r][c] = { ch: "#", color: "#fde047" };
+        [
+          { r: 3, span: 1 }, { r: 4, span: 2 }, { r: 5, span: 6 },
+          { r: 6, span: 4 }, { r: 7, span: 3 }, { r: 8, span: 5 }
+        ].forEach((sr) => {
+          for (let c = Math.floor(center - sr.span); c <= Math.ceil(center + sr.span); c++) {
+            if (c >= 0 && c < cols) grid[sr.r][c] = { ch: "#", color: "#fde047" };
           }
-        }
-      });
+        });
 
-      // กล่องของขวัญรอบโคนต้น
-      gifts.forEach((gf) => {
-        const midX = Math.floor((gf.x0 + gf.x1) / 2);
-        const midY = Math.floor((gf.y0 + gf.y1) / 2);
-        for (let r = gf.y0; r <= gf.y1; r++) {
-          for (let c = gf.x0; c <= gf.x1; c++) {
-            if (r >= 0 && r < rows && c >= 0 && c < cols) {
-              const isRibbon = Math.abs(c - midX) <= 1 || r === midY;
-              grid[r][c] = {
-                ch: isRibbon ? "+" : "%",
-                color: isRibbon ? gf.ribbon : gf.color
-              };
+        gifts.forEach((gf) => {
+          const midX = Math.floor((gf.x0 + gf.x1) / 2);
+          const midY = Math.floor((gf.y0 + gf.y1) / 2);
+          for (let r = gf.y0; r <= gf.y1; r++) {
+            for (let c = gf.x0; c <= gf.x1; c++) {
+              if (r >= 0 && r < rows && c >= 0 && c < cols) {
+                const isRibbon = Math.abs(c - midX) <= 1 || r === midY;
+                grid[r][c] = { ch: isRibbon ? "+" : "%", color: isRibbon ? gf.ribbon : gf.color };
+              }
             }
           }
-        }
-      });
+        });
 
-      // วาดลง Canvas
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const cell = grid[r][c];
-          if (!cell) continue;
-          ctx.fillStyle = cell.color;
-          ctx.fillText(cell.ch, (c + 0.5) * cellW, (r + 0.5) * cellH);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cell = grid[r][c];
+            if (!cell) continue;
+            ctx.fillStyle = cell.color;
+            ctx.fillText(cell.ch, (c + 0.5) * cellW, (r + 0.5) * cellH);
+          }
         }
-      }
-
+      } catch (e) {}
       requestAnimationFrame(render);
     }
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
     requestAnimationFrame(render);
-
-    // นับถอยหลัง 3 -> 2 -> 1 -> ไปหน้าต้นไม้
-    const intro = document.getElementById("intro");
-    const introText = document.getElementById("introText");
-    const treeScreen = document.getElementById("treeScreen");
-    const letterScreen = document.getElementById("letterScreen");
-
-    const steps = ["3", "2", "1"];
-    let idx = 0;
-    function nextStep() {
-      idx++;
-      if (idx < steps.length) {
-        introText.textContent = steps[idx];
-        introText.style.animation = "none";
-        void introText.offsetWidth;
-        introText.style.animation = "popNumber 0.8s ease-out";
-        setTimeout(nextStep, 1000);
-      } else {
-        intro.classList.remove("active");
-        treeScreen.classList.add("active");
-        resizeCanvas();
-      }
-    }
-    setTimeout(nextStep, 1000);
-
-    document.getElementById("enterBtn").addEventListener("click", () => {
-      treeScreen.classList.remove("active");
-      letterScreen.classList.add("active");
-    });
-
-    document.getElementById("backBtn").addEventListener("click", () => {
-      letterScreen.classList.remove("active");
-      treeScreen.classList.add("active");
-      resizeCanvas();
-    });
   </script>
 </body>
 </html>
